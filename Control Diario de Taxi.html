@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<!-- saved from url=(0066)file:///C:/Users/Hakar/Documents/Control%20Diario%20de%20Taxi.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Diario de Taxi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .export-btn {
+            background-color: #27ae60;
+        }
+        .export-btn:hover {
+            background-color: #229954;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+        thead, tbody {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+        }
+        .summary-item {
+            display: inline-block;
+            margin-right: 30px;
+            margin-bottom: 10px;
+        }
+        .summary-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .summary-value {
+            color: #27ae60;
+            font-size: 18px;
+        }
+        .save-indicator {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #27ae60;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚕 Control Diario de Taxi</h1>
+        
+        <div class="instructions">
+            <h3>📌 Instrucciones:</h3>
+            <p><strong>✅ Tus datos se guardan automáticamente</strong> en este navegador cada vez que introduces información.</p>
+            <p><strong>💾 Para guardar el archivo:</strong> Haz clic derecho en esta página → "Guardar como" → Guárdalo como "control-taxi.html"</p>
+            <p><strong>📂 Para usarlo cada día:</strong> Haz doble clic en el archivo guardado y se abrirá en Chrome con todos tus datos.</p>
+        </div>
+
+        <div class="controls">
+            <button onclick="addRow()">➕ Agregar Día</button>
+            <button class="delete-btn" onclick="deleteLastRow()">🗑️ Eliminar Última Fila</button>
+            <button class="export-btn" onclick="exportToCSV()">📥 Exportar a CSV/Excel</button>
+            <button class="delete-btn" onclick="clearAllData()">⚠️ Borrar Todos los Datos</button>
+            <span class="save-indicator" id="saveIndicator" style="display: none;">💾 Guardado</span>
+        </div>
+
+        <table id="taxiTable">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">Fecha</th>
+                    <th style="width: 10%;">Mes</th>
+                    <th style="width: 10%;">Km Inicial</th>
+                    <th style="width: 10%;">Km Final</th>
+                    <th style="width: 10%;">Km Recorridos</th>
+                    <th style="width: 10%;">Viajes</th>
+                    <th style="width: 12%;">Total Cobrado (€)</th>
+                    <th style="width: 13%;">Combustible (€)</th>
+                    <th style="width: 15%;">Ganancia Neta (€)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"><tr>
+                    <td><input type="date" value="2025-09-29" onchange="updateMonth(this); saveData(); calculateRow(this)"></td>
+                    <td class="month-cell">Septiembre</td>
+                    <td><input type="number" step="0.1" value="57000" placeholder="0" oninput="saveData(); calculateRow(this)"></td>
+                    <td><input type="number" step="0.1" value="57120" placeholder="0" oninput="saveData(); calculateRow(this)"></td>
+                    <td class="km-recorridos">120.0</td>
+                    <td><input type="number" value="14" placeholder="0" oninput="saveData(); calculateSummary()"></td>
+                    <td><input type="number" step="0.01" value="132" placeholder="0.00" oninput="saveData(); calculateRow(this)"></td>
+                    <td><input type="number" step="0.01" value="19" placeholder="0.00" oninput="saveData(); calculateRow(this)"></td>
+                    <td class="ganancia-neta">131.00</td>
+                </tr><tr>
+                    <td><input type="date" value="2025-09-30" onchange="updateMonth(this); saveData(); calculateRow(this)"></td>
+                    <td class="month-cell">Septiembre</td>
+                    <td><input type="number" step="0.1" value="57121" placeholder="0" oninput="saveData(); calculateRow(this)"></td>
+                    <td><input type="number" step="0.1" value="57200" placeholder="0" oninput="saveData(); calculateRow(this)"></td>
+                    <td class="km-recorridos">79.0</td>
+                    <td><input type="number" value="11" placeholder="0" oninput="saveData(); calculateSummary()"></td>
+                    <td><input type="number" step="0.01" value="120" placeholder="0.00" oninput="saveData(); calculateRow(this)"></td>
+                    <td><input type="number" step="0.01" value="15" placeholder="0.00" oninput="saveData(); calculateRow(this)"></td>
+                    <td class="ganancia-neta">119.00</td>
+                </tr></tbody>
+        </table>
+
+        <div class="summary">
+            <h3>📊 Resumen Total</h3>
+            <div class="summary-item">
+                <span class="summary-label">Total Kilómetros:</span>
+                <span class="summary-value" id="totalKm">199.0</span> km
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Total Viajes:</span>
+                <span class="summary-value" id="totalViajes">25</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Total Cobrado:</span>
+                <span class="summary-value" id="totalCobrado">252.00</span> €
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Total Combustible:</span>
+                <span class="summary-value" id="totalCombustible">34.00</span> €
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">💰 Ganancia Neta Total:</span>
+                <span class="summary-value" id="gananciaNeta">218.00</span> €
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                           'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        let dataStore = [];
+
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.style.display = 'inline-block';
+            setTimeout(() => {
+                indicator.style.display = 'none';
+            }, 2000);
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('taxiData');
+            if (savedData) {
+                dataStore = JSON.parse(savedData);
+                renderTable();
+            } else {
+                addRow();
+            }
+        }
+
+        function saveData() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            dataStore = [];
+            
+            rows.forEach(row => {
+                const cells = row.cells;
+                const rowData = {
+                    fecha: cells[0].querySelector('input').value,
+                    mes: cells[1].textContent,
+                    kmInicial: cells[2].querySelector('input').value,
+                    kmFinal: cells[3].querySelector('input').value,
+                    kmRecorridos: cells[4].textContent,
+                    viajes: cells[5].querySelector('input').value,
+                    totalCobrado: cells[6].querySelector('input').value,
+                    combustible: cells[7].querySelector('input').value,
+                    gananciaNeta: cells[8].textContent
+                };
+                dataStore.push(rowData);
+            });
+            
+            localStorage.setItem('taxiData', JSON.stringify(dataStore));
+            showSaveIndicator();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            dataStore.forEach(data => {
+                const row = tbody.insertRow();
+                
+                row.innerHTML = `
+                    <td><input type="date" value="${data.fecha || ''}" onchange="updateMonth(this); saveData(); calculateRow(this)"></td>
+                    <td class="month-cell">${data.mes || '-'}</td>
+                    <td><input type="number" step="0.1" value="${data.kmInicial || ''}" placeholder="0" oninput="saveData(); calculateRow(this)"></td>
+                    <td><input type="number" step="0.1" value="${data.kmFinal || ''}" placeholder="0" oninput="saveData(); calculateRow(this)"></td>
+                    <td class="km-recorridos">${data.kmRecorridos || '0'}</td>
+                    <td><input type="number" value="${data.viajes || ''}" placeholder="0" oninput="saveData(); calculateSummary()"></td>
+                    <td><input type="number" step="0.01" value="${data.totalCobrado || ''}" placeholder="0.00" oninput="saveData(); calculateRow(this)"></td>
+                    <td><input type="number" step="0.01" value="${data.combustible || ''}" placeholder="0.00" oninput="saveData(); calculateRow(this)"></td>
+                    <td class="ganancia-neta">${data.gananciaNeta || '0.00'}</td>
+                `;
+            });
+            
+            calculateSummary();
+        }
+
+        function updateMonth(input) {
+            const row = input.closest('tr');
+            const monthCell = row.querySelector('.month-cell');
+            if (input.value) {
+                const date = new Date(input.value + 'T00:00:00');
+                monthCell.textContent = monthNames[date.getMonth()];
+            } else {
+                monthCell.textContent = '-';
+            }
+        }
+
+        function calculateRow(input) {
+            const row = input.closest('tr');
+            const kmInicial = parseFloat(row.cells[2].querySelector('input').value) || 0;
+            const kmFinal = parseFloat(row.cells[3].querySelector('input').value) || 0;
+            const totalCobrado = parseFloat(row.cells[6].querySelector('input').value) || 0;
+            const combustible = parseFloat(row.cells[7].querySelector('input').value) || 0;
+            
+            const kmRecorridos = kmFinal - kmInicial;
+            row.querySelector('.km-recorridos').textContent = kmRecorridos > 0 ? kmRecorridos.toFixed(1) : '0';
+            
+            const ganancia = totalCobrado - combustible;
+            row.querySelector('.ganancia-neta').textContent = ganancia.toFixed(2);
+            
+            calculateSummary();
+        }
+
+        function calculateSummary() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let totalKm = 0;
+            let totalViajes = 0;
+            let totalCobrado = 0;
+            let totalCombustible = 0;
+
+            rows.forEach(row => {
+                const km = parseFloat(row.querySelector('.km-recorridos').textContent) || 0;
+                const viajes = parseFloat(row.cells[5].querySelector('input').value) || 0;
+                const cobrado = parseFloat(row.cells[6].querySelector('input').value) || 0;
+                const combustible = parseFloat(row.cells[7].querySelector('input').value) || 0;
+
+                totalKm += km;
+                totalViajes += viajes;
+                totalCobrado += cobrado;
+                totalCombustible += combustible;
+            });
+
+            document.getElementById('totalKm').textContent = totalKm.toFixed(1);
+            document.getElementById('totalViajes').textContent = totalViajes;
+            document.getElementById('totalCobrado').textContent = totalCobrado.toFixed(2);
+            document.getElementById('totalCombustible').textContent = totalCombustible.toFixed(2);
+            document.getElementById('gananciaNeta').textContent = (totalCobrado - totalCombustible).toFixed(2);
+        }
+
+        function addRow() {
+            dataStore.push({
+                fecha: '',
+                mes: '-',
+                kmInicial: '',
+                kmFinal: '',
+                kmRecorridos: '0',
+                viajes: '',
+                totalCobrado: '',
+                combustible: '',
+                gananciaNeta: '0.00'
+            });
+            renderTable();
+            saveData();
+        }
+
+        function deleteLastRow() {
+            if (dataStore.length > 1) {
+                if (confirm('¿Seguro que quieres eliminar la última fila?')) {
+                    dataStore.pop();
+                    renderTable();
+                    saveData();
+                }
+            } else {
+                alert('Debe haber al menos una fila.');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ ¿Estás seguro? Esto borrará TODOS los datos guardados.')) {
+                if (confirm('⚠️ ÚLTIMA CONFIRMACIÓN: Se borrarán todos los registros. ¿Continuar?')) {
+                    localStorage.removeItem('taxiData');
+                    dataStore = [];
+                    addRow();
+                    alert('✅ Todos los datos han sido eliminados.');
+                }
+            }
+        }
+
+        function exportToCSV() {
+            let csv = 'Fecha,Mes,Km Inicial,Km Final,Km Recorridos,Viajes Realizados,Total Cobrado (€),Combustible (€),Ganancia Neta (€)\n';
+            
+            dataStore.forEach(row => {
+                csv += `${row.fecha},${row.mes},${row.kmInicial},${row.kmFinal},${row.kmRecorridos},${row.viajes},${row.totalCobrado},${row.combustible},${row.gananciaNeta}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'control_taxi_' + new Date().toISOString().split('T')[0] + '.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('✅ Archivo CSV descargado. Ábrelo con Excel.');
+        }
+
+        window.onload = loadData;
+    </script>
+
+</body></html>
